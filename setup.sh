@@ -141,6 +141,16 @@ httpd_port=2501
 # alert on new devices
 EOF
 
+# Kismet loads its site override from the system config dir, NOT ~/.kismet, so a
+# copy there is ignored and log_prefix never takes effect (logs land in the CWD).
+# Install it to the system path too — this is what actually redirects the logs.
+for _d in /etc/kismet /usr/local/etc; do
+    if [ -d "$_d" ]; then
+        sudo cp "$HOME/.kismet/kismet_site.conf" "$_d/kismet_site.conf" \
+            && log "installed kismet_site.conf to $_d"
+    fi
+done
+
 # -----------------------------
 # MONITOR MODE HELPERS
 # -----------------------------
@@ -259,7 +269,10 @@ echo ""
 echo "to stop: ctrl+c, then run ~/monitor-off.sh $IFACE"
 echo ""
 
-kismet -c "$IFACE"
+# launch from the log dir so logs always land in ~/kismet-logs, even if
+# kismet's site config isn't picked up
+mkdir -p "$HOME/kismet-logs"
+cd "$HOME/kismet-logs" && kismet -c "$IFACE"
 EOF
 chmod +x "$HOME/start-wardriver.sh"
 
