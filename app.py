@@ -649,12 +649,12 @@ const cartoTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{
 const osmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors', maxZoom: 19,
 });
-cartoTiles.addTo(lmap);
-L.control.layers({ 'CARTO dark': cartoTiles, 'OpenStreetMap': osmTiles }, null,
+osmTiles.addTo(lmap);
+L.control.layers({ 'OpenStreetMap': osmTiles, 'CARTO dark': cartoTiles }, null,
                  { position: 'topright' }).addTo(lmap);
 
 let tileErrorShown = false;
-cartoTiles.on('tileerror', () => {
+osmTiles.on('tileerror', () => {
   if (tileErrorShown) return;
   tileErrorShown = true;
   const n = document.createElement('div');
