@@ -15,12 +15,40 @@ GREEN="\e[32m"; YELLOW="\e[33m"; RESET="\e[0m"
 say()  { echo -e "${GREEN}==>${RESET} $1"; }
 warn() { echo -e "${YELLOW}-->${RESET} $1"; }
 
-# ---- pick the wifi interface ----
+# ---- find the interface carrying our network connection ----
+# Putting the uplink into monitor mode would cut this device off the network,
+# so it must never be used as the capture interface.
+UPLINK=$(ip route show default 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}')
+[ -n "$UPLINK" ] && say "network uplink is ${UPLINK} — leaving it alone"
+
+WIFI_IFACES=$(iw dev 2>/dev/null | awk '/Interface/{print $2}')
+
+# ---- pick the capture interface ----
 IFACE="$1"
 if [ -z "$IFACE" ]; then
-    IFACE=$(iw dev 2>/dev/null | awk '/Interface/{print $2}' | grep -vx wlan0 | head -1)
-    IFACE="${IFACE:-wlan0}"
+    # first wifi interface that is NOT the uplink
+    for cand in $WIFI_IFACES; do
+        [ "$cand" = "$UPLINK" ] && continue
+        IFACE="$cand"; break
+    done
+    if [ -z "$IFACE" ]; then
+        echo "ERROR: no spare wifi adapter to scan with." >&2
+        echo "  The only wifi interface is '${UPLINK:-wlan0}', which carries this" >&2
+        echo "  device's network connection — monitor mode on it would cut you off." >&2
+        echo "  Plug in a monitor-mode USB adapter (the Alfa, usually wlan1), or give" >&2
+        echo "  this device a wired uplink, then run:  wardrive <adapter>" >&2
+        exit 1
+    fi
     warn "no interface given — using ${IFACE} (pass one explicitly to override)"
+fi
+
+# ---- refuse to monitor-mode the uplink, even if named explicitly ----
+if [ -n "$UPLINK" ] && [ "$IFACE" = "$UPLINK" ]; then
+    echo "ERROR: refusing to use '${IFACE}' — it is carrying this device's network" >&2
+    echo "  connection. Monitor mode on it would drop this device off the network." >&2
+    echo "  Use a separate adapter (e.g. wlan1), or move the uplink to Ethernet," >&2
+    echo "  then run:  wardrive <adapter>" >&2
+    exit 1
 fi
 
 mkdir -p "$LOGDIR"
