@@ -277,18 +277,29 @@ EOF
 chmod +x "$HOME/start-wardriver.sh"
 
 # -----------------------------
+# ONE-COMMAND LAUNCHER (scan + dashboard together)
+# -----------------------------
+log "installing the 'wardrive' one-command launcher..."
+chmod +x "$(dirname "$(readlink -f "$0")")/wardrive.sh" 2>/dev/null || true
+# symlink it onto PATH so you can just type: wardrive
+sudo ln -sf "$(dirname "$(readlink -f "$0")")/wardrive.sh" /usr/local/bin/wardrive 2>/dev/null \
+    && log "you can now run a scan + dashboard with one command: wardrive" \
+    || log "run it with: ~/wardriver/wardrive.sh"
+
+# -----------------------------
 # DONE
 # -----------------------------
 echo ""
 echo -e "${GREEN}=====================================${RESET}"
 echo " wardriver setup complete!"
 echo ""
-echo " quick start:"
+echo " quick start (one command — scan + dashboard together):"
 echo "  1. log out and back in first"
-echo "  2. plug in u-blox GPS"
-echo "  3. ~/start-wardriver.sh wlan0"
-echo "  4. open http://localhost:2501 in browser"
-echo "     — live map shows networks as you drive"
+echo "  2. plug in u-blox GPS and your wifi adapter"
+echo "  3. wardrive              (auto-picks the adapter; or: wardrive wlan1)"
+echo "  4. open http://localhost:5050  — dashboard, live map, charts"
+echo "     (kismet's own live map is at http://localhost:2501)"
+echo "     Ctrl-C stops the scan + dashboard and restores wifi"
 echo ""
 echo " after a session:"
 echo "  ~/export-map.sh        — export GPS track to GPX"

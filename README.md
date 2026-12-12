@@ -20,16 +20,33 @@ chmod +x setup.sh
 
 then **log out and back in** for group permissions to take effect.
 
-## quick start
+## quick start — one command
 
-plug in your alfa adapter and u-blox GPS, then:
+plug in your alfa adapter and u-blox GPS, then just run:
 
 ```bash
-~/start-wardriver.sh wlan0
+wardrive
 ```
 
-open **http://localhost:2501** in your browser — kismet's live map shows networks as you drive.  
-view from your phone or another laptop on the same network too.
+that's it. one command starts the scan **and** the dashboard together, and
+auto-picks your wifi adapter. to name the adapter yourself: `wardrive wlan1`.
+
+- dashboard (live map + charts): **http://localhost:5050**
+- kismet's own live map: **http://localhost:2501**
+- both reachable from your phone/another laptop on the same network
+- press **Ctrl-C** once to stop the scan + dashboard and restore normal wifi
+
+> Not installed the `wardrive` command yet (older checkout)? run
+> `~/wardriver/wardrive.sh` instead, or re-run `./setup.sh`.
+
+### the manual way (two terminals)
+
+if you'd rather run the pieces separately:
+
+```bash
+~/start-wardriver.sh wlan0     # scan only
+python3 app.py                 # dashboard only (port 5050)
+```
 
 ## find your alfa interface name
 
