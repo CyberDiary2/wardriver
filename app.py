@@ -637,10 +637,35 @@ const TRACK_COLOR = '#e09050';
 
 // ── map ──
 const lmap = L.map('map', { preferCanvas: true }).setView([28.206, -82.753], 13);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+
+// Basemap tiles are free and keyless (CARTO). No API key is required.
+// A blank/grey map means the tiles couldn't be fetched (no internet or a
+// blocked CDN), not a missing key — common on the Pi mid-drive with no uplink.
+// OpenStreetMap is offered as a fallback layer, and a notice shows if tiles fail.
+const cartoTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
   attribution: '&copy; <a href="https://carto.com">CARTO</a>',
   subdomains: 'abcd', maxZoom: 20,
-}).addTo(lmap);
+});
+const osmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors', maxZoom: 19,
+});
+cartoTiles.addTo(lmap);
+L.control.layers({ 'CARTO dark': cartoTiles, 'OpenStreetMap': osmTiles }, null,
+                 { position: 'topright' }).addTo(lmap);
+
+let tileErrorShown = false;
+cartoTiles.on('tileerror', () => {
+  if (tileErrorShown) return;
+  tileErrorShown = true;
+  const n = document.createElement('div');
+  n.textContent = 'map tiles could not load — check this device’s internet connection. ' +
+                  'the basemap needs no API key; the map works offline only with cached tiles.';
+  n.style.cssText =
+    'position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:1000;' +
+    'background:rgba(25,33,22,0.95);border:1px solid #4a6a3a;color:#e09050;' +
+    'padding:8px 12px;border-radius:6px;font-size:12px;max-width:80%;text-align:center;';
+  document.getElementById('map').appendChild(n);
+});
 
 const cluster = L.markerClusterGroup({
   maxClusterRadius: 50, disableClusteringAtZoom: 17,
